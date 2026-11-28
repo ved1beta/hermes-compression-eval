@@ -1,0 +1,80 @@
+{
+  "source": "results/baseline10",
+  "seed": 0,
+  "n": 120,
+  "population_items": 310,
+  "strata": {
+    "config-build-competitive-scouts|artifact|fail": {
+      "population": 6,
+      "sampled": 6
+    },
+    "config-build-competitive-scouts|artifact|pass": {
+      "population": 34,
+      "sampled": 8
+    },
+    "config-build-competitive-scouts|continuation|pass": {
+      "population": 30,
+      "sampled": 8
+    },
+    "config-build-competitive-scouts|decision|fail": {
+      "population": 3,
+      "sampled": 3
+    },
+    "config-build-competitive-scouts|decision|pass": {
+      "population": 17,
+      "sampled": 8
+    },
+    "config-build-competitive-scouts|recall|pass": {
+      "population": 20,
+      "sampled": 8
+    },
+    "debug-session-feishu-id-model|artifact|pass": {
+      "population": 20,
+      "sampled": 8
+    },
+    "debug-session-feishu-id-model|continuation|fail": {
+      "population": 15,
+      "sampled": 8
+    },
+    "debug-session-feishu-id-model|continuation|pass": {
+      "population": 15,
+      "sampled": 8
+    },
+    "debug-session-feishu-id-model|decision|pass": {
+      "population": 20,
+      "sampled": 8
+    },
+    "debug-session-feishu-id-model|recall|pass": {
+      "population": 30,
+      "sampled": 8
+    },
+    "feature-impl-context-priority|artifact|fail": {
+      "population": 2,
+      "sampled": 2
+    },
+    "feature-impl-context-priority|artifact|pass": {
+      "population": 28,
+      "sampled": 7
+    },
+    "feature-impl-context-priority|continuation|fail": {
+      "population": 5,
+      "sampled": 5
+    },
+    "feature-impl-context-priority|continuation|pass": {
+      "population": 25,
+      "sampled": 8
+    },
+    "feature-impl-context-priority|decision|fail": {
+      "population": 1,
+      "sampled": 1
+    },
+    "feature-impl-context-priority|decision|pass": {
+      "population": 19,
+      "sampled": 8
+    },
+    "feature-impl-context-priority|recall|pass": {
+      "population": 20,
+      "sampled": 8
+    }
+  }
+}
