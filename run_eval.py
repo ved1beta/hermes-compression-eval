@@ -33,7 +33,7 @@ except ImportError:
 # resolve.
 from compressor_driver import run_compression  # noqa: E402
 from hermes_cli.runtime_provider import resolve_runtime_provider  # noqa: E402
-from grader import answer_probe, grade_probe  # noqa: E402
+from grader import answer_probe, evaluate_probe, grade_probe  # noqa: E402
 from report import (  # noqa: E402
     load_baseline_summaries,
     render_report,
@@ -72,12 +72,23 @@ def _resolve_runtime(
     *,
     provider_override: Optional[str],
     model_override: Optional[str],
+    base_url_override: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Resolve provider credentials via the same path the agent uses."""
+    """Resolve provider credentials via the same path the agent uses.
+
+    ``base_url_override`` points the eval at any OpenAI-compatible endpoint
+    (e.g. a local Ollama / llama.cpp server) without editing hermes config.
+    """
     runtime = resolve_runtime_provider(
         requested=provider_override,
         target_model=model_override,
+        explicit_base_url=base_url_override,
     )
+    if base_url_override:
+        runtime = dict(runtime)
+        runtime["base_url"] = base_url_override
+        # Local servers ignore the key, but the OpenAI SDK requires one.
+        runtime["api_key"] = runtime.get("api_key") or "local"
     if not runtime.get("api_key") and not runtime.get("base_url"):
         raise RuntimeError(
             "No provider configured. Run `hermes setup` or set provider "
@@ -99,112 +110,121 @@ def _run_one_fixture(
     judge_runtime: Dict[str, Any],
     judge_model: str,
     focus_topic: Optional[str],
+    context_mode: str = "compressed",
+    extra_body: Optional[Dict[str, Any]] = None,
+    pin_compressor_endpoint: bool = False,
+    allow_summary_fallback: bool = False,
 ) -> Dict[str, Any]:
     fx = _load_fixture(fixture_name)
     probes = _load_probes(fixture_name)
 
-    logger.info(
-        "[%s run=%d] compressing (%d messages, ctx=%d)",
-        fixture_name, run_index, len(fx["messages"]), fx["context_length"],
-    )
-    compression = run_compression(
-        messages=fx["messages"],
-        compressor_model=compressor_model,
-        compressor_provider=compressor_runtime["provider"],
-        compressor_base_url=compressor_runtime["base_url"],
-        compressor_api_key=compressor_runtime["api_key"],
-        compressor_api_mode=compressor_runtime.get("api_mode", ""),
-        context_length=fx["context_length"],
-        focus_topic=focus_topic,
-        # Force the compressor to use the model we're testing, bypassing
-        # any auxiliary.compression.model config override. Without this,
-        # ContextCompressor.call_llm(task="compression") routes through
-        # the user's config which may pin a different model (e.g.
-        # google/gemini-3-flash-preview).
-        summary_model_override=compressor_model,
-    )
-    logger.info(
-        "[%s run=%d] compressed %d -> %d tokens (%.1f%%)",
-        fixture_name, run_index,
-        compression["pre_tokens"], compression["post_tokens"],
-        compression["compression_ratio"] * 100,
-    )
-
-    probe_results: List[Dict[str, Any]] = []
-    for probe in probes["probes"]:
-        t0 = time.monotonic()
-        try:
-            answer = answer_probe(
-                compressed_messages=compression["compressed_messages"],
-                probe_question=probe["question"],
-                provider=compressor_runtime["provider"],
-                model=compressor_model,
-                base_url=compressor_runtime["base_url"],
-                api_key=compressor_runtime["api_key"],
-            )
-        except Exception as exc:
-            logger.warning(
-                "[%s run=%d probe=%s] continuation failed: %s",
-                fixture_name, run_index, probe["id"], exc,
-            )
-            answer = ""
-
-        try:
-            grade = grade_probe(
-                probe_question=probe["question"],
-                probe_type=probe["type"],
-                expected_facts=probe.get("expected_facts", []),
-                assistant_answer=answer,
-                judge_provider=judge_runtime["provider"],
-                judge_model=judge_model,
-                judge_base_url=judge_runtime["base_url"],
-                judge_api_key=judge_runtime["api_key"],
-            )
-        except Exception as exc:
-            logger.warning(
-                "[%s run=%d probe=%s] grading failed: %s",
-                fixture_name, run_index, probe["id"], exc,
-            )
-            from rubric import DIMENSIONS
-            grade = {
-                "scores": {d: 0 for d in DIMENSIONS},
-                "notes": f"grading error: {exc}",
-                "overall": 0.0,
-                "raw": "",
-                "parse_error": str(exc),
-            }
-
-        elapsed = time.monotonic() - t0
+    if context_mode == "compressed":
         logger.info(
-            "[%s run=%d probe=%s] overall=%.2f (%.1fs)",
-            fixture_name, run_index, probe["id"], grade["overall"], elapsed,
+            "[%s run=%d] compressing (%d messages, ctx=%d)",
+            fixture_name, run_index, len(fx["messages"]), fx["context_length"],
+        )
+        compression = run_compression(
+            messages=fx["messages"],
+            compressor_model=compressor_model,
+            compressor_provider=compressor_runtime["provider"],
+            compressor_base_url=compressor_runtime["base_url"],
+            compressor_api_key=compressor_runtime["api_key"],
+            compressor_api_mode=compressor_runtime.get("api_mode", ""),
+            context_length=fx["context_length"],
+            focus_topic=focus_topic,
+            # Force the compressor to use the model we're testing, bypassing
+            # any auxiliary.compression.model config override. Without this,
+            # ContextCompressor.call_llm(task="compression") routes through
+            # the user's config which may pin a different model (e.g.
+            # google/gemini-3-flash-preview).
+            summary_model_override=compressor_model,
+            pin_endpoint=pin_compressor_endpoint,
+            allow_summary_fallback=allow_summary_fallback,
+        )
+        logger.info(
+            "[%s run=%d] compressed %d -> %d tokens (%.1f%%)",
+            fixture_name, run_index,
+            compression["pre_tokens"], compression["post_tokens"],
+            compression["compression_ratio"] * 100,
+        )
+        context_messages = compression["compressed_messages"]
+    elif context_mode == "full":
+        # Upper-bound control: no compression at all.
+        context_messages = fx["messages"]
+        compression = _no_compression_record(fx["messages"], context_messages)
+    elif context_mode == "none":
+        # Lower-bound control: no history. Whatever scores well here is
+        # answerable from the question or the model's priors.
+        context_messages = []
+        compression = _no_compression_record(fx["messages"], context_messages)
+    else:
+        raise ValueError(f"unknown context_mode {context_mode!r}")
+
+    def _answer(question: str) -> str:
+        return answer_probe(
+            compressed_messages=context_messages,
+            probe_question=question,
+            provider=compressor_runtime["provider"],
+            model=compressor_model,
+            base_url=compressor_runtime["base_url"],
+            api_key=compressor_runtime["api_key"],
+            extra_body=extra_body,
         )
 
-        probe_results.append({
-            "id": probe["id"],
-            "type": probe["type"],
-            "question": probe["question"],
-            "expected_facts": probe.get("expected_facts", []),
-            "answer": answer,
-            "scores": grade["scores"],
-            "overall": grade["overall"],
-            "notes": grade["notes"],
-            "parse_error": grade["parse_error"],
-            "elapsed_seconds": elapsed,
-        })
+    def _grade(**kw: Any) -> Dict[str, Any]:
+        return grade_probe(
+            judge_provider=judge_runtime["provider"],
+            judge_model=judge_model,
+            judge_base_url=judge_runtime["base_url"],
+            judge_api_key=judge_runtime["api_key"],
+            extra_body=extra_body,
+            **kw,
+        )
 
+    probe_results = [
+        evaluate_probe(
+            probe, answer_fn=_answer, grade_fn=_grade,
+            log_prefix=f"[{fixture_name} run={run_index} probe={probe['id']}]",
+        )
+        for probe in probes["probes"]
+    ]
+
+    compression_record = {
+        k: compression.get(k) for k in (
+            "pre_tokens", "post_tokens", "compression_ratio",
+            "pre_message_count", "post_message_count", "summary_text",
+            "summary_fallback_used", "summary_error",
+        )
+    }
     return {
         "fixture_name": fixture_name,
         "run_index": run_index,
-        "compression": {
-            "pre_tokens": compression["pre_tokens"],
-            "post_tokens": compression["post_tokens"],
-            "compression_ratio": compression["compression_ratio"],
-            "pre_message_count": compression["pre_message_count"],
-            "post_message_count": compression["post_message_count"],
-            "summary_text": compression["summary_text"],
-        },
+        "context_mode": context_mode,
+        "compressor_model": compressor_model,
+        "judge_model": judge_model,
+        "compression": compression_record,
+        # Saved so answers can be regenerated from the *same* compressed
+        # state (answer-noise isolation) without paying for re-compression.
+        "context_messages": context_messages,
         "probes": probe_results,
+    }
+
+
+def _no_compression_record(
+    original: List[Dict[str, Any]], context: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    from compressor_driver import estimate_messages_tokens_rough
+    pre = estimate_messages_tokens_rough(original)
+    post = estimate_messages_tokens_rough(context) if context else 0
+    return {
+        "pre_tokens": pre,
+        "post_tokens": post,
+        "compression_ratio": (1.0 - post / pre) if pre else 0.0,
+        "pre_message_count": len(original),
+        "post_message_count": len(context),
+        "summary_text": "",
+        "summary_fallback_used": False,
+        "summary_error": None,
     }
 
 
@@ -225,6 +245,11 @@ def main(
     focus_topic: Optional[str] = None,
     compare_to: Optional[str] = None,
     verbose: bool = False,
+    compressor_base_url: Optional[str] = None,
+    judge_base_url: Optional[str] = None,
+    context_mode: str = "compressed",
+    extra_body: Optional[Any] = None,
+    allow_summary_fallback: bool = False,
 ) -> int:
     """Run the compression eval.
 
@@ -244,7 +269,20 @@ def main(
         compare_to: Path to a previous run directory (e.g.
             results/2026-04-24_baseline) to diff against in the report.
         verbose: Print debug logs.
+        compressor_base_url: OpenAI-compatible endpoint for the compressor
+            and answering model (e.g. http://localhost:11434/v1 for Ollama).
+        judge_base_url: Endpoint for the judge model.
+        context_mode: ``compressed`` (default) | ``full`` (no compression,
+            upper-bound control) | ``none`` (no history, lower-bound /
+            guessability control).
+        extra_body: JSON object passed through on answer and judge calls,
+            e.g. '{"reasoning_effort": "none"}' for local thinking models.
+        allow_summary_fallback: Score runs even when the compressor's
+            summary call failed and it inserted a stub handoff. Off by
+            default: such a run says nothing about the compressor prompt.
     """
+    if isinstance(extra_body, str):
+        extra_body = json.loads(extra_body)
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -259,6 +297,7 @@ def main(
     compressor_runtime = _resolve_runtime(
         provider_override=compressor_provider,
         model_override=compressor_model,
+        base_url_override=compressor_base_url,
     )
     effective_compressor_model = (
         compressor_model or compressor_runtime.get("resolved_model") or "auto"
@@ -276,10 +315,11 @@ def main(
         else:
             effective_compressor_model = str(mc) or "anthropic/claude-sonnet-4.6"
 
-    if judge_provider or judge_model:
+    if judge_provider or judge_model or judge_base_url:
         judge_runtime = _resolve_runtime(
             provider_override=judge_provider,
             model_override=judge_model,
+            base_url_override=judge_base_url,
         )
         effective_judge_model = judge_model or effective_compressor_model
     else:
@@ -309,6 +349,10 @@ def main(
                 judge_runtime=judge_runtime,
                 judge_model=effective_judge_model,
                 focus_topic=focus_topic,
+                context_mode=context_mode,
+                extra_body=extra_body,
+                pin_compressor_endpoint=bool(compressor_base_url),
+                allow_summary_fallback=allow_summary_fallback,
             )
             write_run_json(
                 results_dir=out_dir,
@@ -347,6 +391,7 @@ def main(
                 "compressor_model": effective_compressor_model,
                 "judge_model": effective_judge_model,
                 "runs_per_fixture": runs,
+                "context_mode": context_mode,
                 "fixtures": all_summaries,
             },
             fh,
@@ -378,5 +423,10 @@ if __name__ == "__main__":
         p.add_argument("--focus-topic", dest="focus_topic")
         p.add_argument("--compare-to", dest="compare_to")
         p.add_argument("--verbose", action="store_true")
+        p.add_argument("--compressor-base-url", dest="compressor_base_url")
+        p.add_argument("--judge-base-url", dest="judge_base_url")
+        p.add_argument("--context-mode", dest="context_mode", default="compressed")
+        p.add_argument("--extra-body", dest="extra_body")
+        p.add_argument("--allow-summary-fallback", dest="allow_summary_fallback", action="store_true")
         args = p.parse_args()
         sys.exit(main(**vars(args)))

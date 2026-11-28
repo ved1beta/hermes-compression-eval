@@ -7,3 +7,11 @@ venv/
 .env
 results/*/
 !results/.gitkeep
+
+# local run logs
+results/*.log
+
+# generated alongside the committed .md reports
+calibration/**/metrics.json
+failure_analysis/**/misses.json
+labels/*_agreement.json

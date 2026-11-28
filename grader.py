@@ -19,7 +19,8 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+import time
+from typing import Any, Callable, Dict, List, Optional
 
 # Make sibling imports work (rubric.py is next to grader.py).
 _HERE = Path(__file__).resolve().parent
@@ -55,11 +56,17 @@ def answer_probe(
     api_key: str,
     max_tokens: int = 1024,
     timeout: Optional[float] = 120.0,
+    extra_body: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Run the continuation call: what does the next assistant answer?
 
     Builds a messages list of [system_continuation, *compressed, probe_user]
     and asks the configured model. Returns the answer content as a string.
+
+    ``extra_body`` is passed through to the provider untouched (e.g.
+    ``{"reasoning_effort": "none"}`` to stop a local thinking model from
+    spending the whole ``max_tokens`` budget on reasoning and returning an
+    empty answer).
     """
     # Strip any pre-existing system message from the compressed list and
     # replace with our continuation system prompt. The fixture's generic
@@ -76,6 +83,7 @@ def answer_probe(
         model=model,
         messages=messages,
         max_tokens=max_tokens,
+        extra_body=extra_body or None,
     )
     content = response.choices[0].message.content
     if not isinstance(content, str):
@@ -95,45 +103,143 @@ def grade_probe(
     judge_api_key: str,
     max_tokens: int = 512,
     timeout: Optional[float] = 120.0,
+    extra_body: Optional[Dict[str, Any]] = None,
+    parse_retries: int = 1,
+    rubric_version: str = "v1",
+    temperature: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Run the judge call and parse the six dimension scores.
 
-    Returns dict {scores: {dim: int}, notes: str, overall: float,
-    raw: str, parse_error: str|None}. On parse failure, scores are zeros
-    and parse_error is populated — the caller decides whether to retry
-    or accept.
+    Returns dict {scores: {dim: int} | None, notes: str,
+    overall: float | None, raw: str, parse_error: str | None}.
+
+    If the judge's reply can't be parsed, the call is retried up to
+    ``parse_retries`` times. If it still fails, ``scores`` and ``overall``
+    are ``None`` and ``parse_error`` is set. A grading failure is a
+    *missing* measurement, not a score of 0: recording zeros made judge
+    formatting failures indistinguishable from compressor regressions.
     """
     prompt = build_judge_prompt(
         probe_question=probe_question,
         probe_type=probe_type,
         expected_facts=expected_facts,
         assistant_answer=assistant_answer,
+        version=rubric_version,
     )
     client = OpenAI(api_key=judge_api_key, base_url=judge_base_url, timeout=timeout)
-    response = client.chat.completions.create(
-        model=judge_model,
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=max_tokens,
-    )
-    raw = response.choices[0].message.content or ""
-    if not isinstance(raw, str):
-        raw = str(raw)
+    if rubric_version == "v2":
+        # The fact checklist needs room before the scores.
+        max_tokens = max(max_tokens, 1024)
 
+    raw = ""
+    last_error = ""
+    for attempt in range(1 + max(0, parse_retries)):
+        response = client.chat.completions.create(
+            model=judge_model,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=max_tokens,
+            extra_body=extra_body or None,
+            **({"temperature": temperature} if temperature is not None else {}),
+        )
+        raw = response.choices[0].message.content or ""
+        if not isinstance(raw, str):
+            raw = str(raw)
+        try:
+            parsed = parse_judge_response(raw)
+            parsed["raw"] = raw
+            parsed["parse_error"] = None
+            parsed["attempts"] = attempt + 1
+            return parsed
+        except ValueError as exc:
+            last_error = str(exc)
+            logger.warning(
+                "Judge response parse failed (attempt %d): %s | raw=%r",
+                attempt + 1, exc, raw[:200],
+            )
+
+    return missing_grade(f"judge parse error: {last_error}", raw=raw,
+                         attempts=1 + max(0, parse_retries))
+
+
+def missing_grade(error: str, *, raw: str = "", attempts: int = 0) -> Dict[str, Any]:
+    """The grade record for a probe whose score could not be measured."""
+    return {
+        "scores": None,
+        "notes": "",
+        "overall": None,
+        "raw": raw,
+        "parse_error": error,
+        "attempts": attempts,
+    }
+
+
+def evaluate_probe(
+    probe: Dict[str, Any],
+    *,
+    answer_fn: Callable[[str], str],
+    grade_fn: Callable[..., Dict[str, Any]],
+    log_prefix: str = "",
+) -> Dict[str, Any]:
+    """Answer and grade one probe, recording failures as missing.
+
+    ``status`` is one of:
+      - ``ok``: answered and graded; ``scores`` holds six ints
+      - ``answer_error``: the continuation call raised or returned empty
+        text. The judge is NOT called — grading an empty string would
+        produce zeros that look like a compressor regression.
+      - ``judge_error``: the answer exists but the judge call raised or its
+        reply could not be parsed after retries.
+
+    For anything other than ``ok``, ``scores`` and ``overall`` are ``None``
+    and the summariser excludes the probe-run from medians.
+    """
+    t0 = time.monotonic()
+    status = "ok"
+    error: Optional[str] = None
+    answer = ""
     try:
-        parsed = parse_judge_response(raw)
-        parsed["raw"] = raw
-        parsed["parse_error"] = None
-        return parsed
-    except ValueError as exc:
-        logger.warning("Judge response parse failed: %s | raw=%r", exc, raw[:200])
-        from rubric import DIMENSIONS
-        return {
-            "scores": {d: 0 for d in DIMENSIONS},
-            "notes": "",
-            "overall": 0.0,
-            "raw": raw,
-            "parse_error": str(exc),
-        }
+        answer = answer_fn(probe["question"])
+        if not answer.strip():
+            status, error = "answer_error", "empty completion"
+    except Exception as exc:
+        status, error = "answer_error", f"{type(exc).__name__}: {exc}"
+
+    if status == "ok":
+        try:
+            grade = grade_fn(
+                probe_question=probe["question"],
+                probe_type=probe["type"],
+                expected_facts=probe.get("expected_facts", []),
+                assistant_answer=answer,
+            )
+        except Exception as exc:
+            grade = missing_grade(f"{type(exc).__name__}: {exc}")
+        if grade.get("scores") is None:
+            status, error = "judge_error", grade.get("parse_error") or "unknown"
+    else:
+        grade = missing_grade(error or "")
+
+    elapsed = time.monotonic() - t0
+    if status == "ok":
+        logger.info("%s overall=%.2f (%.1fs)", log_prefix, grade["overall"], elapsed)
+    else:
+        logger.warning("%s %s: %s (%.1fs)", log_prefix, status, error, elapsed)
+
+    return {
+        "id": probe["id"],
+        "type": probe["type"],
+        "question": probe["question"],
+        "expected_facts": probe.get("expected_facts", []),
+        "answer": answer,
+        "status": status,
+        "error": error,
+        "scores": grade["scores"],
+        "overall": grade["overall"],
+        "notes": grade["notes"],
+        "parse_error": grade["parse_error"],
+        "judge_raw": grade.get("raw", ""),
+        "elapsed_seconds": elapsed,
+    }
 
 
 def _sanitize_for_chat_api(

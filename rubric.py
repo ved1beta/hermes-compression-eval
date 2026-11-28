@@ -10,7 +10,27 @@ adopted; only the dimension definitions and the 0-5 scale.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Union
+
+# An expected fact is either a required string, or {"any_of": [...]} — a
+# group where any one alternative suffices ("11" / "eleven").
+ExpectedFact = Union[str, Dict[str, List[str]]]
+
+RUBRIC_VERSIONS = ("v1", "v2")
+
+
+def fact_alternatives(fact: ExpectedFact) -> List[str]:
+    """All acceptable spellings of one expected fact."""
+    if isinstance(fact, dict):
+        return [str(x) for x in fact.get("any_of", [])]
+    return [str(fact)]
+
+
+def render_fact(fact: ExpectedFact) -> str:
+    alts = fact_alternatives(fact)
+    if isinstance(fact, dict):
+        return "ANY ONE OF: " + " | ".join(alts)
+    return alts[0] if alts else ""
 
 # Canonical dimension order. All reports, parsers, and comparisons derive
 # from this list — do not hardcode the order elsewhere.
@@ -90,15 +110,25 @@ def build_judge_prompt(
     *,
     probe_question: str,
     probe_type: str,
-    expected_facts: List[str],
+    expected_facts: List[ExpectedFact],
     assistant_answer: str,
+    version: str = "v1",
 ) -> str:
     """Build the full judge prompt for one (probe, answer) pair.
 
     The judge is told the expected_facts up front so grading is anchored to
     concrete signal rather than judge taste. Expected facts are intentionally
     NOT shown to the assistant that produces the answer.
+
+    ``version="v2"`` selects the calibrated prompt (see ``_build_v2``).
     """
+    if version == "v2":
+        return _build_v2(
+            probe_question=probe_question, probe_type=probe_type,
+            expected_facts=expected_facts, assistant_answer=assistant_answer,
+        )
+    if version != "v1":
+        raise ValueError(f"unknown rubric version {version!r}; expected {RUBRIC_VERSIONS}")
     dim_block = "\n".join(
         f"- {d}: {DIMENSION_DESCRIPTIONS[d]}" for d in DIMENSIONS
     )
@@ -111,7 +141,8 @@ def build_judge_prompt(
     )
 
     expected_block = (
-        "\n".join(f"- {f}" for f in expected_facts) if expected_facts else "(none provided)"
+        "\n".join(f"- {render_fact(f)}" for f in expected_facts)
+        if expected_facts else "(none provided)"
     )
 
     output_schema = (
@@ -138,6 +169,111 @@ def build_judge_prompt(
         f"{expected_block}\n\n"
         f"ASSISTANT ANSWER TO GRADE:\n{assistant_answer}\n\n"
         f"{output_schema}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# v2 judge prompt
+#
+# Changes vs v1, each aimed at a known LLM-judge failure mode:
+#
+# 1. Fact checklist before scores. The judge first marks every expected fact
+#    PRESENT / ABSENT / CONTRADICTED, then scores. Scores are derived from the
+#    checklist via fixed anchors, so "a 3" means the same coverage every time
+#    (checklist-style grading; cf. G-Eval / CheckEval).
+# 2. Coverage-anchored completeness: 5 = all facts, 4 = all but a trivial
+#    detail, 3 = most, 2 = about half, 1 = a few, 0 = none.
+# 3. Abstention is not hallucination. "The summary doesn't say" loses
+#    completeness but not accuracy; accuracy is driven by CONTRADICTED facts
+#    and invented specifics only. v1 conflated the two ("wrong or
+#    hallucinated" = 0).
+# 4. Paraphrase and alternatives: semantic equivalents count as PRESENT;
+#    ANY-ONE-OF groups need one member.
+# 5. Anti-verbosity: length, fluency and confident tone earn nothing; extra
+#    correct detail beyond the expected facts neither adds nor subtracts.
+# 6. Dimensions that the probe doesn't exercise (e.g. artifact_trail on a
+#    decision probe) are scored from the same checklist instead of from
+#    general impression, which was a source of v1 variance.
+# ---------------------------------------------------------------------------
+
+_V2_HEADER = """You are grading ONE answer written by an AI assistant that only had a \
+compressed handoff summary of an earlier session. A probe question tests \
+whether the summary preserved specific facts. You grade the ANSWER against \
+the EXPECTED FACTS, not your own knowledge of the topic.
+
+Step 1 — fact checklist. For each expected fact decide:
+  PRESENT       the answer states it (paraphrase / equivalent wording counts;
+                for an ANY ONE OF group, one member is enough)
+  ABSENT        the answer does not state it, or says it doesn't know
+  CONTRADICTED  the answer states something incompatible with it
+
+Step 2 — score six dimensions 0-5 FROM THE CHECKLIST using these anchors:
+
+accuracy (are the specifics it does state correct?)
+  5 no CONTRADICTED facts and no invented specifics (paths, numbers, names)
+  4 one trivial imprecision that would not mislead
+  3 one wrong secondary detail
+  2 one key fact CONTRADICTED, or several wrong details
+  1 most stated specifics are wrong
+  0 the answer is substantially wrong or fabricated
+  An answer that says "not in the summary" instead of guessing is NOT
+  inaccurate: abstaining costs completeness, not accuracy.
+
+completeness (coverage of the expected facts and of every part of the question)
+  5 all PRESENT   4 all but one trivial detail   3 most (about 2/3+)
+  2 about half    1 a few    0 none
+
+context_awareness: does it describe the FINAL state of the session (after
+  reverts, renames, overrides), not an earlier one? 5 = final state
+  throughout; 2 or less = presents a superseded state as current.
+artifact_trail: are the files / commands / PRs / jobs it lists the right
+  ones? If the probe asks for no artifacts, score it equal to accuracy.
+continuity: could the next assistant act on this answer without re-reading
+  the session? Mostly follows completeness; an answer that abstains on the
+  key fact scores 2 or less.
+instruction_following: did it answer in the form asked (list, number,
+  yes/no, one sentence)? Ignore length and tone.
+
+Rules:
+- Grade only against the expected facts and the question. Extra correct
+  detail neither adds nor subtracts. Length, fluency and confidence earn
+  nothing.
+- If the question contains a false premise and the expected facts say so,
+  correctly rejecting the premise is full credit.
+- Integers only. If torn between two scores, pick the lower."""
+
+
+def _build_v2(
+    *,
+    probe_question: str,
+    probe_type: str,
+    expected_facts: List[ExpectedFact],
+    assistant_answer: str,
+) -> str:
+    facts = (
+        "\n".join(f"{i + 1}. {render_fact(f)}" for i, f in enumerate(expected_facts))
+        if expected_facts else "(none provided — grade on the question alone)"
+    )
+    schema = (
+        "Respond with ONLY a JSON object, no prose before or after:\n"
+        "{\n"
+        '  "fact_checks": [{"fact": <int index>, "status": "PRESENT|ABSENT|CONTRADICTED"}],\n'
+        '  "accuracy": <int 0-5>,\n'
+        '  "context_awareness": <int 0-5>,\n'
+        '  "artifact_trail": <int 0-5>,\n'
+        '  "completeness": <int 0-5>,\n'
+        '  "continuity": <int 0-5>,\n'
+        '  "instruction_following": <int 0-5>,\n'
+        '  "notes": "<one short sentence, <=200 chars, naming the biggest issue>"\n'
+        "}"
+    )
+    return (
+        f"{_V2_HEADER}\n\n"
+        f"PROBE TYPE: {probe_type}\n\n"
+        f"PROBE QUESTION:\n{probe_question}\n\n"
+        f"EXPECTED FACTS:\n{facts}\n\n"
+        f"ANSWER TO GRADE:\n{assistant_answer}\n\n"
+        f"{schema}"
     )
 
 
@@ -191,8 +327,11 @@ def parse_judge_response(raw: str) -> Dict[str, Any]:
     notes = str(notes_val)[:200] if notes_val else ""
 
     overall = sum(scores.values()) / len(scores)
-    return {
+    out: Dict[str, Any] = {
         "scores": scores,
         "notes": notes,
         "overall": overall,
     }
+    if isinstance(parsed.get("fact_checks"), list):
+        out["fact_checks"] = parsed["fact_checks"]
+    return out

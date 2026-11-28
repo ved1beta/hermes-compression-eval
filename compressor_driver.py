@@ -12,6 +12,8 @@ behaviour matches production aside from being a single call.
 """
 from __future__ import annotations
 
+import contextlib
+import functools
 import os
 import sys
 from pathlib import Path
@@ -48,10 +50,49 @@ _HERMES_AGENT_ROOT = _locate_hermes_agent()
 if str(_HERMES_AGENT_ROOT) not in sys.path:
     sys.path.insert(0, str(_HERMES_AGENT_ROOT))
 
+import agent.context_compressor as _cc_module  # noqa: E402
 from agent.context_compressor import (  # noqa: E402
     ContextCompressor,
     estimate_messages_tokens_rough,
 )
+
+
+class CompressionFailed(RuntimeError):
+    """The summary call failed and compress() fell back to a stub handoff."""
+
+
+@contextlib.contextmanager
+def pinned_summary_endpoint(base_url: Optional[str], api_key: Optional[str]):
+    """Force the compressor's summary call to a specific endpoint.
+
+    ``ContextCompressor`` calls ``call_llm(task="compression", ...)``
+    without an explicit provider/base_url, so hermes' auxiliary routing
+    picks the endpoint from ``auxiliary.compression`` config or
+    auto-detection — not the endpoint the eval was asked to measure. On a
+    machine whose config points at OpenRouter, a "local" eval silently sent
+    the summary call to OpenRouter (and, out of credits, got a stub
+    summary). Patching the module-level reference pins the call for the
+    duration of one ``compress()``.
+    """
+    if not base_url:
+        yield
+        return
+    original = _cc_module.call_llm
+
+    @functools.wraps(original)
+    def _pinned(*args, **kwargs):
+        kwargs["base_url"] = base_url
+        kwargs["api_key"] = api_key or "local"
+        # Local servers are slow on a ~25k-token summary prompt; the
+        # auxiliary.compression.timeout default (120s) is tuned for hosted APIs.
+        kwargs.setdefault("timeout", float(os.environ.get("EVAL_COMPRESSION_TIMEOUT", "900")))
+        return original(*args, **kwargs)
+
+    _cc_module.call_llm = _pinned
+    try:
+        yield
+    finally:
+        _cc_module.call_llm = original
 
 
 def run_compression(
@@ -65,6 +106,8 @@ def run_compression(
     context_length: int,
     focus_topic: Optional[str] = None,
     summary_model_override: Optional[str] = None,
+    pin_endpoint: bool = False,
+    allow_summary_fallback: bool = False,
 ) -> Dict[str, Any]:
     """Run a single forced compression pass over the fixture messages.
 
@@ -74,6 +117,12 @@ def run_compression(
       - pre_tokens, post_tokens: rough token counts before/after
       - compression_ratio: 1 - (post/pre)
       - pre_message_count, post_message_count
+      - summary_fallback_used, summary_error
+
+    ``pin_endpoint`` routes the summary call to ``compressor_base_url``
+    (see ``pinned_summary_endpoint``). Unless ``allow_summary_fallback``,
+    a failed summary call raises ``CompressionFailed``: scoring probes
+    against a stub handoff measures nothing about the compressor prompt.
     """
     compressor = ContextCompressor(
         model=compressor_model,
@@ -91,11 +140,20 @@ def run_compression(
     )
 
     pre_tokens = estimate_messages_tokens_rough(messages)
-    compressed = compressor.compress(
-        messages,
-        current_tokens=pre_tokens,
-        focus_topic=focus_topic,
-    )
+    with pinned_summary_endpoint(
+        compressor_base_url if pin_endpoint else None, compressor_api_key,
+    ):
+        compressed = compressor.compress(
+            messages,
+            current_tokens=pre_tokens,
+            focus_topic=focus_topic,
+        )
+    fallback_used = bool(getattr(compressor, "_last_summary_fallback_used", False))
+    summary_error = str(getattr(compressor, "_last_summary_error", "") or "") or None
+    if fallback_used and not allow_summary_fallback:
+        raise CompressionFailed(
+            f"summary call failed; compress() used a stub handoff: {summary_error}"
+        )
     post_tokens = estimate_messages_tokens_rough(compressed)
 
     summary_text = _extract_summary_from_messages(compressed)
@@ -110,6 +168,11 @@ def run_compression(
         "compression_ratio": ratio,
         "pre_message_count": len(messages),
         "post_message_count": len(compressed),
+        # When the summary call fails, compress() inserts a deterministic
+        # "summary unavailable" handoff. Recording that lets failure
+        # analysis blame the compressor call rather than the summary prompt.
+        "summary_fallback_used": fallback_used,
+        "summary_error": summary_error,
     }
 
 

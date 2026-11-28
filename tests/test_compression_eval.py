@@ -382,13 +382,10 @@ def test_write_run_json_roundtrip(tmp_path):
 
 
 _EVAL_DIR = Path(__file__).resolve().parents[1]
+_ALL_FIXTURES = sorted(p.stem for p in (_EVAL_DIR / "fixtures").glob("*.json"))
 
 
-@pytest.mark.parametrize("fixture_name", [
-    "feature-impl-context-priority",
-    "debug-session-feishu-id-model",
-    "config-build-competitive-scouts",
-])
+@pytest.mark.parametrize("fixture_name", _ALL_FIXTURES)
 def test_fixture_loads_and_is_well_formed(fixture_name):
     path = _EVAL_DIR / "fixtures" / f"{fixture_name}.json"
     assert path.exists(), f"fixture missing: {path}"
@@ -402,11 +399,7 @@ def test_fixture_loads_and_is_well_formed(fixture_name):
     assert "user" in roles and "assistant" in roles
 
 
-@pytest.mark.parametrize("fixture_name", [
-    "feature-impl-context-priority",
-    "debug-session-feishu-id-model",
-    "config-build-competitive-scouts",
-])
+@pytest.mark.parametrize("fixture_name", _ALL_FIXTURES)
 def test_probes_have_all_four_types(fixture_name):
     path = _EVAL_DIR / "probes" / f"{fixture_name}.probes.json"
     assert path.exists(), f"probe bank missing: {path}"
