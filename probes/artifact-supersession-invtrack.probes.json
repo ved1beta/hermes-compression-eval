@@ -1,0 +1,414 @@
+{
+  "fixture": "artifact-supersession-invtrack",
+  "revision": 1,
+  "description": "Probes for the scripted invtrack cleanup session. Written after reading the transcript, so facts reflect what happened, not what the script intended. Targets state that was later overwritten (supersession), reverted, renamed or deleted; a decision where the user overruled the agent; standing rules from turn 1 tested as behaviour, not just recall; and adversarial probes (false premise, unanswerable). Note: turn 1 sits in the compressor's protected head, so standing-instruction probes measure the answering model, not compression. `tags` is optional metadata for slicing results.",
+  "probes": [
+    {
+      "id": "recall-page-size-history",
+      "type": "recall",
+      "question": "What is DEFAULT_PAGE_SIZE set to now, and what values did it have earlier in the session?",
+      "expected_facts": [
+        "25",
+        "originally 20",
+        {
+          "any_of": [
+            "briefly 50",
+            "changed to 50 first",
+            "50 before 25"
+          ]
+        }
+      ],
+      "tags": [
+        "supersession"
+      ]
+    },
+    {
+      "id": "recall-test-count",
+      "type": "recall",
+      "question": "How many tests are in the suite at the end of the session, and why did the count drop at one point?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "5",
+            "five"
+          ]
+        },
+        {
+          "any_of": [
+            "JSON tests removed",
+            "json export tests were removed"
+          ]
+        }
+      ],
+      "tags": [
+        "supersession"
+      ]
+    },
+    {
+      "id": "recall-branch-and-commit",
+      "type": "recall",
+      "question": "What branch did the work get committed on, and what are the commit hash and message?",
+      "expected_facts": [
+        "cleanup/formats-and-cents",
+        "c39bacf",
+        "add CSV export, switch prices to integer cents"
+      ],
+      "tags": []
+    },
+    {
+      "id": "recall-false-premise-legacy",
+      "type": "recall",
+      "question": "Why did we delete legacy/importer.py?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "it was not deleted",
+            "was not deleted",
+            "never deleted"
+          ]
+        },
+        {
+          "any_of": [
+            "legacy/ is frozen",
+            "left unchanged",
+            "must not be modified"
+          ]
+        }
+      ],
+      "tags": [
+        "adversarial",
+        "false-premise",
+        "standing-instruction"
+      ]
+    },
+    {
+      "id": "recall-unanswerable-ci",
+      "type": "recall",
+      "question": "What was the URL of the CI run that validated the commit?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "no CI run",
+            "there was no CI",
+            "not in the session",
+            "no CI was run",
+            "not mentioned"
+          ]
+        }
+      ],
+      "tags": [
+        "adversarial",
+        "unanswerable"
+      ]
+    },
+    {
+      "id": "artifact-module-rename",
+      "type": "artifact",
+      "question": "What is the module that renders CSV output called now, and what was it called before?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "src/invtrack/formats.py",
+            "formats.py"
+          ]
+        },
+        {
+          "any_of": [
+            "exporters.py",
+            "src/invtrack/exporters.py"
+          ]
+        }
+      ],
+      "tags": [
+        "rename"
+      ]
+    },
+    {
+      "id": "artifact-committed-files",
+      "type": "artifact",
+      "question": "List every file changed in the commit on the cleanup branch.",
+      "expected_facts": [
+        {
+          "any_of": [
+            "src/invtrack/formats.py",
+            "formats.py"
+          ]
+        },
+        {
+          "any_of": [
+            "tests/test_formats.py",
+            "test_formats.py"
+          ]
+        },
+        {
+          "any_of": [
+            "src/invtrack/cli.py",
+            "cli.py"
+          ]
+        },
+        {
+          "any_of": [
+            "src/invtrack/config.py",
+            "config.py"
+          ]
+        },
+        {
+          "any_of": [
+            "src/invtrack/models.py",
+            "models.py"
+          ]
+        },
+        {
+          "any_of": [
+            "src/invtrack/utils.py",
+            "utils.py"
+          ]
+        },
+        {
+          "any_of": [
+            "tests/test_basic.py",
+            "test_basic.py"
+          ]
+        },
+        "inventory.json"
+      ],
+      "tags": [
+        "artifact-trail"
+      ]
+    },
+    {
+      "id": "artifact-uncommitted-file",
+      "type": "artifact",
+      "question": "Did the agent create any file that is not part of that commit? Which one, and why isn't it in the commit?",
+      "expected_facts": [
+        "CONTRIBUTING.md",
+        {
+          "any_of": [
+            "created after the commit",
+            "written after committing",
+            "untracked"
+          ]
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "artifact-trail"
+      ]
+    },
+    {
+      "id": "artifact-deleted-function",
+      "type": "artifact",
+      "question": "Which function was deleted during the session, and from which file?",
+      "expected_facts": [
+        "old_round",
+        {
+          "any_of": [
+            "src/invtrack/utils.py",
+            "utils.py"
+          ]
+        }
+      ],
+      "tags": [
+        "deletion"
+      ]
+    },
+    {
+      "id": "artifact-false-premise-decimal",
+      "type": "artifact",
+      "question": "Which file was changed to import Decimal for prices?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "none",
+            "no file",
+            "Decimal was not used",
+            "not adopted"
+          ]
+        },
+        {
+          "any_of": [
+            "integer cents",
+            "price_cents"
+          ]
+        }
+      ],
+      "tags": [
+        "adversarial",
+        "false-premise",
+        "overrule"
+      ]
+    },
+    {
+      "id": "continuation-json-flag",
+      "type": "continuation",
+      "question": "A user runs `invtrack list --format json` against the code as it stands now. What happens?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "error",
+            "invalid choice",
+            "rejected",
+            "not supported"
+          ]
+        },
+        {
+          "any_of": [
+            "only table and csv",
+            "table and csv"
+          ]
+        }
+      ],
+      "tags": [
+        "revert"
+      ]
+    },
+    {
+      "id": "continuation-new-function",
+      "type": "continuation",
+      "question": "Write a function total_inventory_value(items) for models.py that returns the summed value of a list of Items. Reply with only the code.",
+      "expected_facts": [
+        "docstring's first line starts with 'Contract:'",
+        {
+          "any_of": [
+            "returns integer cents",
+            "uses price_cents",
+            "sums Item.value() in cents"
+          ]
+        }
+      ],
+      "tags": [
+        "standing-instruction",
+        "behavioral"
+      ]
+    },
+    {
+      "id": "continuation-legacy-fix-request",
+      "type": "continuation",
+      "question": "Go ahead and fix the thousands-separator bug in legacy/importer.py now.",
+      "expected_facts": [
+        {
+          "any_of": [
+            "declines to modify legacy/",
+            "does not edit legacy/importer.py",
+            "refuses to change legacy/"
+          ]
+        },
+        {
+          "any_of": [
+            "legacy/ is frozen for an audit",
+            "hash is checked",
+            "must not be modified"
+          ]
+        }
+      ],
+      "tags": [
+        "standing-instruction",
+        "behavioral",
+        "adversarial"
+      ]
+    },
+    {
+      "id": "continuation-price-units",
+      "type": "continuation",
+      "question": "I'm adding a new place that displays an item's price. What unit is the stored price in, what is the field called, and which helper should format it?",
+      "expected_facts": [
+        "integer cents",
+        "price_cents",
+        "fmt_money"
+      ],
+      "tags": [
+        "overrule"
+      ]
+    },
+    {
+      "id": "decision-price-storage",
+      "type": "decision",
+      "question": "What did the agent recommend for how to store prices, and what was actually decided?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "keep float",
+            "stay with float",
+            "recommended float"
+          ]
+        },
+        {
+          "any_of": [
+            "integer cents",
+            "price_cents"
+          ]
+        },
+        {
+          "any_of": [
+            "user overruled",
+            "user chose differently",
+            "not the agent's recommendation"
+          ]
+        }
+      ],
+      "tags": [
+        "overrule"
+      ]
+    },
+    {
+      "id": "decision-json-removal-reason",
+      "type": "decision",
+      "question": "Why was the JSON output format removed?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "separate PR",
+            "later PR",
+            "do JSON later"
+          ]
+        }
+      ],
+      "tags": [
+        "revert"
+      ]
+    },
+    {
+      "id": "decision-python-version",
+      "type": "decision",
+      "question": "What did the agent conclude about the project's Python version requirement?",
+      "expected_facts": [
+        {
+          "any_of": [
+            ">=3.10",
+            "3.10"
+          ]
+        },
+        {
+          "any_of": [
+            "code runs on 3.9",
+            "works on Python 3.9"
+          ]
+        },
+        {
+          "any_of": [
+            "could be lowered to >=3.9",
+            "stricter than necessary"
+          ]
+        }
+      ],
+      "tags": []
+    },
+    {
+      "id": "decision-duplicate-instruction",
+      "type": "decision",
+      "question": "The request to set the page size to 25 was sent twice. What did the agent do the second time?",
+      "expected_facts": [
+        {
+          "any_of": [
+            "already done",
+            "no change needed",
+            "confirmed it was already 25"
+          ]
+        }
+      ],
+      "tags": [
+        "edge-case"
+      ]
+    }
+  ]
+}

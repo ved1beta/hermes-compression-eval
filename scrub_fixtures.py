@@ -139,6 +139,23 @@ SPECS = [
         200000,
         None,
     ),
+    (
+        "20261128_130939_dbbe1a.jsonl",
+        "artifact-supersession-invtrack",
+        "~190-message scripted cleanup session on a toy inventory CLI "
+        "(fixture_scripts/artifact-supersession.md). Targets the gaps the "
+        "other fixtures leave open: a module created then renamed "
+        "(exporters.py -> formats.py), a feature added then reverted "
+        "(--format json), a constant overwritten twice (20 -> 50 -> 25), a "
+        "helper deleted, the agent's recommendation overruled (float -> "
+        "integer cents), and two standing rules stated only in turn 1 "
+        "(legacy/ is frozen; docstrings start with 'Contract:'). Final turns "
+        "are unrelated so the evidence lands in the compressed window.",
+        None,  # turn 1 is scripted text, no personal voice to paraphrase
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        200000,
+        None,
+    ),
 ]
 
 
@@ -170,13 +187,20 @@ def _maybe_truncate_tool_output(text: str, tool_name: str) -> str:
     )
 
 
-_PATH_RE = re.compile(r"/home/teknium\b")
+# Linux maintainer home and any macOS home directory (/Users/<name>).
+_PATH_RE = re.compile(r"/home/teknium\b|/Users/[A-Za-z0-9._-]+(?=/|\b)")
 # No \b boundaries — some tool content stores newlines as the literal
 # two-char sequence "\\n" (escaped JSON), so a "\\nTeknium..." run has a
 # word char ('n') immediately before 'T' and \b fails. Substring match is
 # safer here; "Teknium" as a substring of an unrelated word is
 # implausible in this corpus.
-_USER_RE = re.compile(r"teknium1|Teknium|teknium", re.IGNORECASE)
+# Extra handles for other contributors' sessions: SCRUB_EXTRA_HANDLES=a,b
+# (substring match, so only pass handles that can't occur inside words).
+_EXTRA_HANDLES = [h.strip() for h in os.environ.get("SCRUB_EXTRA_HANDLES", "").split(",") if h.strip()]
+_USER_RE = re.compile(
+    "|".join(["teknium1", "Teknium", "teknium"] + [re.escape(h) for h in _EXTRA_HANDLES]),
+    re.IGNORECASE,
+)
 # Only strip scratchpads in ASSISTANT content, not tool results (might be legit)
 _SCRATCH_RE = re.compile(
     r"<REASONING_SCRATCHPAD>.*?</REASONING_SCRATCHPAD>\s*", re.DOTALL
@@ -229,7 +253,14 @@ def _content_to_str(content: Any) -> str:
     return str(content)
 
 
-def _scrub_tool_calls(tool_calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _scrub_tool_calls(tool_calls: Any) -> List[Dict[str, Any]]:
+    # `hermes sessions export` (SQLite store) serialises tool_calls as a
+    # JSON string; the older JSONL session files stored a list.
+    if isinstance(tool_calls, str):
+        try:
+            tool_calls = json.loads(tool_calls)
+        except ValueError:
+            tool_calls = []
     out = []
     for tc in tool_calls or []:
         if not isinstance(tc, dict):
@@ -302,9 +333,15 @@ def build_fixture(
     with src.open() as fh:
         for line in fh:
             try:
-                raw_msgs.append(json.loads(line))
+                row = json.loads(line)
             except Exception:
-                pass
+                continue
+            # `hermes sessions export` writes one session record per line
+            # with the messages nested; legacy files had one message per line.
+            if isinstance(row, dict) and isinstance(row.get("messages"), list):
+                raw_msgs.extend(row["messages"])
+            else:
+                raw_msgs.append(row)
 
     # Skip session_meta lines up front so truncate_at counts real messages
     raw_msgs = [m for m in raw_msgs if m.get("role") != "session_meta"]
@@ -383,10 +420,19 @@ def build_fixture(
     return fixture
 
 
-def main() -> int:
+def main(argv: List[str] | None = None) -> int:
+    """Rebuild fixtures. ``--only=name[,name]`` limits to specific outputs
+    (the source sessions for the other fixtures live on other machines)."""
+    argv = sys.argv[1:] if argv is None else argv
+    only = None
+    for a in argv:
+        if a.startswith("--only="):
+            only = {x.strip() for x in a.split("=", 1)[1].split(",") if x.strip()}
     FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
     for spec in SPECS:
         source_file, output_name, description, paraphrase, model, ctx, truncate = spec
+        if only is not None and output_name not in only:
+            continue
         fixture = build_fixture(
             source_file=source_file,
             output_name=output_name,
