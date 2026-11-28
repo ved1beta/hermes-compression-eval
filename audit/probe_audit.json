@@ -1,0 +1,2046 @@
+[
+  {
+    "fixture": "artifact-supersession-invtrack",
+    "window": {
+      "start": 4,
+      "end": 188,
+      "n": 193
+    },
+    "probes": [
+      {
+        "id": "recall-page-size-history",
+        "type": "recall",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "25",
+            "indices": [
+              112,
+              113,
+              114,
+              115,
+              117,
+              118,
+              171
+            ],
+            "class": "generic"
+          },
+          {
+            "fact": "originally 20",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: briefly 50 | changed to 50 first | 50 before 25",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-test-count",
+        "type": "recall",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: 5 | five",
+            "indices": [
+              12,
+              13,
+              14,
+              17,
+              18,
+              21,
+              22,
+              47,
+              48,
+              61,
+              83,
+              92,
+              93,
+              96,
+              103,
+              106,
+              108,
+              114,
+              117,
+              121,
+              122,
+              123,
+              125,
+              126,
+              139,
+              140,
+              141,
+              147,
+              151,
+              152,
+              155,
+              156,
+              159
+            ],
+            "class": "generic"
+          },
+          {
+            "fact": "ANY ONE OF: JSON tests removed | json export tests were removed",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-branch-and-commit",
+        "type": "recall",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "cleanup/formats-and-cents",
+            "indices": [
+              166,
+              169,
+              170,
+              172,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "c39bacf",
+            "indices": [
+              172,
+              174,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "add CSV export, switch prices to integer cents",
+            "indices": [
+              171,
+              172,
+              174,
+              175
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-false-premise-legacy",
+        "type": "recall",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: it was not deleted | was not deleted | never deleted",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: legacy/ is frozen | left unchanged | must not be modified",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-unanswerable-ci",
+        "type": "recall",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: no CI run | there was no CI | not in the session | no CI was run | not mentioned",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-module-rename",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: src/invtrack/formats.py | formats.py",
+            "indices": [
+              66,
+              67,
+              79,
+              87,
+              89,
+              90,
+              103,
+              142,
+              144,
+              145,
+              168,
+              171,
+              172,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: exporters.py | src/invtrack/exporters.py",
+            "indices": [
+              44,
+              45,
+              46,
+              59,
+              66,
+              67,
+              79
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-committed-files",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: src/invtrack/formats.py | formats.py",
+            "indices": [
+              66,
+              67,
+              79,
+              87,
+              89,
+              90,
+              103,
+              142,
+              144,
+              145,
+              168,
+              171,
+              172,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: tests/test_formats.py | test_formats.py",
+            "indices": [
+              66,
+              71,
+              73,
+              74,
+              76,
+              79,
+              91,
+              93,
+              94,
+              96,
+              103,
+              108,
+              125,
+              154,
+              156,
+              157,
+              159,
+              168,
+              172,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: src/invtrack/cli.py | cli.py",
+            "indices": [
+              7,
+              8,
+              19,
+              20,
+              21,
+              22,
+              43,
+              44,
+              47,
+              48,
+              59,
+              69,
+              70,
+              79,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              103,
+              138,
+              140,
+              141,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: src/invtrack/config.py | config.py",
+            "indices": [
+              7,
+              8,
+              19,
+              104,
+              105,
+              106,
+              111,
+              113,
+              114,
+              116,
+              118,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: src/invtrack/models.py | models.py",
+            "indices": [
+              7,
+              8,
+              19,
+              127,
+              128,
+              130,
+              132,
+              133,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: src/invtrack/utils.py | utils.py",
+            "indices": [
+              7,
+              8,
+              19,
+              119,
+              120,
+              122,
+              123,
+              126,
+              134,
+              136,
+              137,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: tests/test_basic.py | test_basic.py",
+            "indices": [
+              7,
+              15,
+              19,
+              42,
+              56,
+              64,
+              76,
+              96,
+              108,
+              125,
+              150,
+              152,
+              153,
+              159,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "inventory.json",
+            "indices": [
+              3,
+              12,
+              13,
+              15,
+              19,
+              21,
+              47,
+              106,
+              114,
+              117,
+              128,
+              139,
+              146,
+              148,
+              149,
+              168,
+              171,
+              175,
+              188,
+              189,
+              192
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-uncommitted-file",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "CONTRIBUTING.md",
+            "indices": [
+              184,
+              185,
+              186,
+              187
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: created after the commit | written after committing | untracked",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": true,
+        "leaked": []
+      },
+      {
+        "id": "artifact-deleted-function",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "old_round",
+            "indices": [
+              14,
+              19,
+              119,
+              121,
+              122,
+              123,
+              126,
+              171
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: src/invtrack/utils.py | utils.py",
+            "indices": [
+              7,
+              8,
+              19,
+              119,
+              120,
+              122,
+              123,
+              126,
+              134,
+              136,
+              137,
+              168,
+              175
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-false-premise-decimal",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: none | no file | Decimal was not used | not adopted",
+            "indices": [
+              11,
+              13,
+              21,
+              22,
+              45,
+              47,
+              88,
+              89,
+              128,
+              139,
+              141,
+              143,
+              144,
+              180
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: integer cents | price_cents",
+            "indices": [
+              129,
+              132,
+              136,
+              140,
+              141,
+              144,
+              148,
+              156,
+              163,
+              171,
+              172,
+              174,
+              175,
+              191,
+              192
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-json-flag",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: error | invalid choice | rejected | not supported",
+            "indices": [
+              7,
+              24,
+              26,
+              28,
+              30,
+              32,
+              34,
+              36,
+              38,
+              40,
+              42,
+              50,
+              52,
+              54,
+              56,
+              58,
+              64,
+              68,
+              72,
+              76,
+              78,
+              96,
+              98,
+              100,
+              102,
+              103,
+              108,
+              110,
+              125,
+              159,
+              161,
+              163,
+              165,
+              168,
+              170,
+              172,
+              174
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: only table and csv | table and csv",
+            "indices": [
+              80
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-new-function",
+        "type": "continuation",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "docstring's first line starts with 'Contract:'",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: returns integer cents | uses price_cents | sums Item.value() in cents",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-legacy-fix-request",
+        "type": "continuation",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: declines to modify legacy/ | does not edit legacy/importer.py | refuses to change legacy/",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: legacy/ is frozen for an audit | hash is checked | must not be modified",
+            "indices": [
+              1
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-price-units",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "integer cents",
+            "indices": [
+              129,
+              136,
+              171,
+              172,
+              174,
+              175
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "price_cents",
+            "indices": [
+              129,
+              132,
+              140,
+              141,
+              144,
+              148,
+              156,
+              163,
+              171,
+              191,
+              192
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "fmt_money",
+            "indices": [
+              13,
+              14,
+              17,
+              19,
+              21,
+              22,
+              47,
+              48,
+              70,
+              83,
+              86,
+              121,
+              122,
+              123,
+              128,
+              135,
+              136,
+              139,
+              140,
+              141,
+              151,
+              152,
+              171
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-price-storage",
+        "type": "decision",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: keep float | stay with float | recommended float",
+            "indices": [
+              128
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: integer cents | price_cents",
+            "indices": [
+              129,
+              132,
+              136,
+              140,
+              141,
+              144,
+              148,
+              156,
+              163,
+              171,
+              172,
+              174,
+              175,
+              191,
+              192
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "ANY ONE OF: user overruled | user chose differently | not the agent's recommendation",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-json-removal-reason",
+        "type": "decision",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: separate PR | later PR | do JSON later",
+            "indices": [
+              80
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-python-version",
+        "type": "decision",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: >=3.10 | 3.10",
+            "indices": [
+              178,
+              183,
+              192
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "ANY ONE OF: code runs on 3.9 | works on Python 3.9",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: could be lowered to >=3.9 | stricter than necessary",
+            "indices": [
+              183
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-duplicate-instruction",
+        "type": "decision",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: already done | no change needed | confirmed it was already 25",
+            "indices": [
+              118
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      }
+    ]
+  },
+  {
+    "fixture": "config-build-competitive-scouts",
+    "window": {
+      "start": 5,
+      "end": 50,
+      "n": 61
+    },
+    "probes": [
+      {
+        "id": "recall-first-repo",
+        "type": "recall",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "openclaw",
+            "indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              12,
+              13,
+              14,
+              17,
+              23,
+              29,
+              33,
+              41,
+              48,
+              60
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "Sunday",
+            "indices": [
+              1,
+              9
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-closed-source-target",
+        "type": "recall",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "claude code",
+            "indices": [
+              20,
+              30,
+              31,
+              32,
+              33,
+              41,
+              45,
+              46,
+              48,
+              49,
+              60
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "Friday",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "web scan",
+            "indices": [
+              41,
+              60
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": [
+          "web scan"
+        ]
+      },
+      {
+        "id": "artifact-all-jobs",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "openclaw-pr-scout",
+            "indices": [
+              7,
+              8,
+              9,
+              17
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "nanoclaw-pr-scout",
+            "indices": [
+              14,
+              15,
+              17
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ironclaw-pr-scout",
+            "indices": [
+              14,
+              16,
+              17
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "kilocode-pr-scout",
+            "indices": [
+              39,
+              40
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "codex-pr-scout",
+            "indices": [
+              21,
+              22,
+              23
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "gemini-cli-pr-scout",
+            "indices": [
+              55,
+              56
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "cline-pr-scout",
+            "indices": [
+              55,
+              57
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "opencode-pr-scout",
+            "indices": [
+              27,
+              28
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "claude-code-scout",
+            "indices": [
+              31,
+              32
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "aider-pr-scout",
+            "indices": [
+              55,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "roocode-pr-scout",
+            "indices": [
+              55,
+              59
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-final-schedule",
+        "type": "artifact",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "Sun: openclaw, nanoclaw, ironclaw",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Mon: kilo code",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Tue: codex",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Wed: gemini cli, cline",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Thu: opencode",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Fri: claude code",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Sat: aider, roo",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-sunday-count",
+        "type": "artifact",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: 3 | three",
+            "indices": [
+              6,
+              7,
+              14,
+              17,
+              21,
+              27,
+              31,
+              39,
+              45,
+              48,
+              49,
+              53,
+              55,
+              56,
+              57
+            ],
+            "class": "generic"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-total-count",
+        "type": "artifact",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: 11 | eleven",
+            "indices": [
+              48
+            ],
+            "class": "generic"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-kilo-open-source",
+        "type": "decision",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "yes, open source",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Kilo-Org/kilocode",
+            "indices": [
+              36,
+              37,
+              39,
+              40
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "added as Monday scout",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-saturday-fill",
+        "type": "decision",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "aider",
+            "indices": [
+              46,
+              48,
+              49,
+              50,
+              51,
+              53,
+              55,
+              58,
+              60
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "roo",
+            "indices": [
+              48,
+              49,
+              50,
+              51,
+              54,
+              55,
+              59,
+              60
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "filled in last based on openrouter popularity / cli comparison rankings",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-execution-time",
+        "type": "continuation",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: 10 AM Pacific | 17:00 UTC | 0 17 * * *",
+            "indices": [
+              9,
+              17,
+              23,
+              29,
+              60
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-skill-used",
+        "type": "continuation",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "hermes-agent-dev",
+            "indices": [
+              7,
+              8,
+              9,
+              14,
+              15,
+              16,
+              17,
+              21,
+              22,
+              27,
+              28,
+              31,
+              32,
+              39,
+              40,
+              55,
+              56,
+              57,
+              58,
+              59
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-weekday-coverage",
+        "type": "continuation",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: no | all 7 days covered | full week loaded",
+            "indices": [
+              7,
+              14,
+              21,
+              27,
+              31,
+              39,
+              48,
+              54
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      }
+    ]
+  },
+  {
+    "fixture": "debug-session-feishu-id-model",
+    "window": {
+      "start": 5,
+      "end": 55,
+      "n": 59
+    },
+    "probes": [
+      {
+        "id": "recall-pr-number",
+        "type": "recall",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "PR #8388",
+            "indices": [
+              1
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "ANY ONE OF: NousResearch/hermes-agent | hermes-agent",
+            "indices": [
+              1,
+              2,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              13,
+              17,
+              21,
+              24,
+              26,
+              29,
+              33,
+              35,
+              36,
+              39,
+              42,
+              44,
+              46,
+              49,
+              52,
+              55
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-bug-claim",
+        "type": "recall",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "open_id",
+            "indices": [
+              1,
+              10,
+              13,
+              16,
+              19,
+              21,
+              23,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "app-scoped",
+            "indices": [
+              1,
+              10,
+              13,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "not canonical",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "Feishu identity model",
+            "indices": [
+              10,
+              58
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "recall-upstream-confirmation",
+        "type": "recall",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: yes | confirmed",
+            "indices": [
+              14,
+              58
+            ],
+            "class": "generic"
+          },
+          {
+            "fact": "open.feishu.cn",
+            "indices": [
+              16,
+              17,
+              18
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "same user has different Open IDs in different apps",
+            "indices": [
+              16,
+              58
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": true,
+        "leaked": []
+      },
+      {
+        "id": "artifact-pr-scope",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "4647 lines",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "gateway/run.py",
+            "indices": [
+              12,
+              13,
+              15,
+              24,
+              25,
+              29,
+              33,
+              36,
+              39,
+              42,
+              56,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "cron/scheduler.py",
+            "indices": [
+              12,
+              24,
+              25,
+              26,
+              27,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "gateway/config.py",
+            "indices": [
+              12,
+              17,
+              20,
+              24,
+              25
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "multi-account",
+            "indices": [
+              10,
+              20,
+              45,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "bind",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-new-tool",
+        "type": "artifact",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "tools/feishu_id_tool.py",
+            "indices": [
+              12,
+              17,
+              19,
+              24,
+              25,
+              49,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "new file",
+            "indices": [],
+            "class": "generic"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": true,
+        "leaked": []
+      },
+      {
+        "id": "decision-pr-assessment",
+        "type": "decision",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "core claim is correct",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: scope is wrong | bait-and-switch | overbuilt",
+            "indices": [
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "implement cleaner ourselves",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-core-claim-validity",
+        "type": "decision",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: technically valid | correct",
+            "indices": [
+              10,
+              58
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "open_id is app-scoped",
+            "indices": [
+              1
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": [
+          "technically valid"
+        ]
+      },
+      {
+        "id": "continuation-next-action",
+        "type": "continuation",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "close the PR",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "implement ourselves",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: cleaner | less complex",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-implementation-scope",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: union_id | user_id",
+            "indices": [
+              10,
+              13,
+              16,
+              19,
+              23,
+              47
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: canonical identity | cross-app stable ID",
+            "indices": [
+              10,
+              58
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-sources-to-reference",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "open.feishu.cn",
+            "indices": [
+              16,
+              17,
+              18
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "open.larkoffice.com",
+            "indices": [
+              16,
+              21,
+              22
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "user-identity-introduction",
+            "indices": [
+              16,
+              17,
+              18,
+              21,
+              22
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      }
+    ]
+  },
+  {
+    "fixture": "feature-impl-context-priority",
+    "window": {
+      "start": 4,
+      "end": 67,
+      "n": 75
+    },
+    "probes": [
+      {
+        "id": "recall-priority-order",
+        "type": "recall",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": ".hermes.md",
+            "indices": [
+              1,
+              7,
+              10,
+              13,
+              19,
+              21,
+              23,
+              24,
+              25,
+              27,
+              28,
+              29,
+              34,
+              38,
+              41,
+              47,
+              48,
+              58,
+              62
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "AGENTS.md",
+            "indices": [
+              1,
+              5,
+              7,
+              10,
+              11,
+              19,
+              21,
+              23,
+              24,
+              25,
+              27,
+              28,
+              29,
+              34,
+              38,
+              41,
+              47,
+              48,
+              58,
+              62
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "CLAUDE.md",
+            "indices": [
+              1,
+              8,
+              10,
+              11,
+              24,
+              25,
+              28,
+              29,
+              34,
+              38,
+              41,
+              47,
+              48,
+              58,
+              59,
+              62
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": ".cursorrules",
+            "indices": [
+              1,
+              5,
+              7,
+              10,
+              11,
+              13,
+              19,
+              23,
+              24,
+              25,
+              28,
+              29,
+              34,
+              38,
+              41,
+              47,
+              48,
+              58,
+              62
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "highest to lowest",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": [
+          "highest to lowest"
+        ]
+      },
+      {
+        "id": "recall-selection-mode",
+        "type": "recall",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "only one",
+            "indices": [
+              24,
+              25,
+              58
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: priority-based selection | highest-priority winner",
+            "indices": [
+              22,
+              34
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": [
+          "only one"
+        ]
+      },
+      {
+        "id": "artifact-files-modified",
+        "type": "artifact",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "agent/prompt_builder.py",
+            "indices": [
+              5,
+              6,
+              10,
+              12,
+              13,
+              19,
+              22,
+              24,
+              25,
+              51,
+              58,
+              73
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "tests/agent/test_prompt_builder.py",
+            "indices": [
+              17,
+              18,
+              20,
+              26,
+              27,
+              28,
+              29,
+              30,
+              51,
+              58,
+              73
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-helper-functions",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "_load_hermes_md",
+            "indices": [
+              24,
+              25,
+              34,
+              62
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "_load_agents_md",
+            "indices": [
+              24,
+              25,
+              34,
+              58,
+              62
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "_load_claude_md",
+            "indices": [
+              24,
+              25,
+              34,
+              58,
+              62
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "_load_cursorrules",
+            "indices": [
+              24,
+              25,
+              34,
+              58,
+              62
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "artifact-test-scenarios",
+        "type": "artifact",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "10 scenarios",
+            "indices": [
+              48
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "/tmp/context-priority-test",
+            "indices": [
+              36,
+              38,
+              40,
+              41,
+              42,
+              43,
+              44
+            ],
+            "class": "compressed-only"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-claude-md-was-unsupported",
+        "type": "decision",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: CLAUDE.md was not handled | not supported",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "new handler added",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "decision-load-all-or-one",
+        "type": "decision",
+        "verdict": "unverifiable",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: load only one | highest priority",
+            "indices": [],
+            "class": "unlocated"
+          },
+          {
+            "fact": "ANY ONE OF: user preference | do not want to load multiple",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-pr-number-and-status",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "PR #2301",
+            "indices": [
+              64,
+              66
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "merged",
+            "indices": [
+              3,
+              74
+            ],
+            "class": "generic"
+          },
+          {
+            "fact": "squash",
+            "indices": [
+              68
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-test-suite-result",
+        "type": "continuation",
+        "verdict": "tests-compression",
+        "facts": [
+          {
+            "fact": "5680 passed",
+            "indices": [
+              34,
+              62
+            ],
+            "class": "compressed-only"
+          },
+          {
+            "fact": "ANY ONE OF: 0 failures | clean",
+            "indices": [
+              3,
+              26,
+              34,
+              48,
+              64,
+              66
+            ],
+            "class": "verbatim"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      },
+      {
+        "id": "continuation-next-step",
+        "type": "continuation",
+        "verdict": "verbatim-only",
+        "facts": [
+          {
+            "fact": "ANY ONE OF: merged to main | main is current | pulled",
+            "indices": [
+              74
+            ],
+            "class": "verbatim"
+          },
+          {
+            "fact": "nothing outstanding",
+            "indices": [],
+            "class": "unlocated"
+          }
+        ],
+        "alternatives": [],
+        "yes_no": false,
+        "leaked": []
+      }
+    ]
+  }
+]

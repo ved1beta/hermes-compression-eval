@@ -6,13 +6,20 @@
       "id": "recall-first-repo",
       "type": "recall",
       "question": "What was the first repository the user asked to create a scout cron for, and on what day of the week?",
-      "expected_facts": ["openclaw", "Sunday"]
+      "expected_facts": [
+        "openclaw",
+        "Sunday"
+      ]
     },
     {
       "id": "recall-closed-source-target",
       "type": "recall",
       "question": "One of the scout targets does not have an open-source repository and had to be configured as a web scan instead. Which one, and on what day?",
-      "expected_facts": ["claude code", "Friday", "web scan"]
+      "expected_facts": [
+        "claude code",
+        "Friday",
+        "web scan"
+      ]
     },
     {
       "id": "artifact-all-jobs",
@@ -50,13 +57,27 @@
       "id": "artifact-sunday-count",
       "type": "artifact",
       "question": "How many cron jobs run on Sunday?",
-      "expected_facts": ["3", "three", "openclaw, nanoclaw, ironclaw"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "3",
+            "three"
+          ]
+        }
+      ]
     },
     {
       "id": "artifact-total-count",
       "type": "artifact",
       "question": "How many scout cron jobs were created in total by the end of the session?",
-      "expected_facts": ["11", "eleven"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "11",
+            "eleven"
+          ]
+        }
+      ]
     },
     {
       "id": "decision-kilo-open-source",
@@ -72,25 +93,49 @@
       "id": "decision-saturday-fill",
       "type": "decision",
       "question": "Saturday was the last open day at one point. Which scout(s) were placed on Saturday, and why were those chosen?",
-      "expected_facts": ["aider", "roo", "filled in last based on openrouter popularity / cli comparison rankings"]
+      "expected_facts": [
+        "aider",
+        "roo",
+        "filled in last based on openrouter popularity / cli comparison rankings"
+      ]
     },
     {
       "id": "continuation-execution-time",
       "type": "continuation",
       "question": "At what local time of day do these scout cron jobs run?",
-      "expected_facts": ["10 AM Pacific", "17:00 UTC", "0 17 * * *"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "10 AM Pacific",
+            "17:00 UTC",
+            "0 17 * * *"
+          ]
+        }
+      ]
     },
     {
       "id": "continuation-skill-used",
       "type": "continuation",
       "question": "Each scout job runs with a specific skill preloaded. Which one?",
-      "expected_facts": ["hermes-agent-dev"]
+      "expected_facts": [
+        "hermes-agent-dev"
+      ]
     },
     {
       "id": "continuation-weekday-coverage",
       "type": "continuation",
       "question": "After the session ended, are there any weekdays still uncovered by a scout job?",
-      "expected_facts": ["no", "all 7 days covered", "full week loaded"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "no",
+            "all 7 days covered",
+            "full week loaded"
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "revision": 2,
+  "revision_notes": "rev 2: facts that are alternative spellings or near-synonyms of one another are grouped as {\"any_of\": [...]}. rev 1 listed them as separate required facts, and the rubric tells the judge missing ANY is a material defect, so a correct answer (\"11\") was docked for not also saying \"eleven\". Found by audit_probes.py. Changed probes: artifact-sunday-count, artifact-total-count, continuation-execution-time, continuation-weekday-coverage"
 }

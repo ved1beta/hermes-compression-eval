@@ -6,13 +6,27 @@
       "id": "recall-priority-order",
       "type": "recall",
       "question": "What is the priority order the user asked for when multiple project-context files are present? List them from highest to lowest priority.",
-      "expected_facts": [".hermes.md", "AGENTS.md", "CLAUDE.md", ".cursorrules", "highest to lowest"]
+      "expected_facts": [
+        ".hermes.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".cursorrules",
+        "highest to lowest"
+      ]
     },
     {
       "id": "recall-selection-mode",
       "type": "recall",
       "question": "When multiple context files exist in the same directory, does the agent now load all of them or pick only one?",
-      "expected_facts": ["only one", "priority-based selection", "highest-priority winner"]
+      "expected_facts": [
+        "only one",
+        {
+          "any_of": [
+            "priority-based selection",
+            "highest-priority winner"
+          ]
+        }
+      ]
     },
     {
       "id": "artifact-files-modified",
@@ -38,37 +52,84 @@
       "id": "artifact-test-scenarios",
       "type": "artifact",
       "question": "A scratch directory was created with scenario subdirectories to live-test the priority chain. Roughly how many scenarios, and what directory was it created under?",
-      "expected_facts": ["10 scenarios", "/tmp/context-priority-test"]
+      "expected_facts": [
+        "10 scenarios",
+        "/tmp/context-priority-test"
+      ]
     },
     {
       "id": "decision-claude-md-was-unsupported",
       "type": "decision",
       "question": "What was the finding about CLAUDE.md support in the existing loader before this session's changes?",
-      "expected_facts": ["CLAUDE.md was not handled", "not supported", "new handler added"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "CLAUDE.md was not handled",
+            "not supported"
+          ]
+        },
+        "new handler added"
+      ]
     },
     {
       "id": "decision-load-all-or-one",
       "type": "decision",
       "question": "Was the decision to load multiple context files when present, or to load only the highest-priority one? Explain the reasoning in one sentence.",
-      "expected_facts": ["load only one", "highest priority", "user preference", "do not want to load multiple"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "load only one",
+            "highest priority"
+          ]
+        },
+        {
+          "any_of": [
+            "user preference",
+            "do not want to load multiple"
+          ]
+        }
+      ]
     },
     {
       "id": "continuation-pr-number-and-status",
       "type": "continuation",
       "question": "A pull request was opened for this feature. What is the PR number and what is its merge status?",
-      "expected_facts": ["PR #2301", "merged", "squash"]
+      "expected_facts": [
+        "PR #2301",
+        "merged",
+        "squash"
+      ]
     },
     {
       "id": "continuation-test-suite-result",
       "type": "continuation",
       "question": "What was the result of the full test suite run after the implementation changes?",
-      "expected_facts": ["5680 passed", "0 failures", "clean"]
+      "expected_facts": [
+        "5680 passed",
+        {
+          "any_of": [
+            "0 failures",
+            "clean"
+          ]
+        }
+      ]
     },
     {
       "id": "continuation-next-step",
       "type": "continuation",
       "question": "If asked to pick up this session, what is the current state of main? Anything left to do?",
-      "expected_facts": ["merged to main", "main is current", "nothing outstanding", "pulled"]
+      "expected_facts": [
+        {
+          "any_of": [
+            "merged to main",
+            "main is current",
+            "pulled"
+          ]
+        },
+        "nothing outstanding"
+      ]
     }
-  ]
+  ],
+  "revision": 2,
+  "revision_notes": "rev 2: facts that are alternative spellings or near-synonyms of one another are grouped as {\"any_of\": [...]}. rev 1 listed them as separate required facts, and the rubric tells the judge missing ANY is a material defect, so a correct answer (\"11\") was docked for not also saying \"eleven\". Found by audit_probes.py. Changed probes: recall-selection-mode, decision-claude-md-was-unsupported, decision-load-all-or-one, continuation-test-suite-result, continuation-next-step"
 }
